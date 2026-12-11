@@ -1,0 +1,2110 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>مصنع برو | إدارة الموارد البشرية والعُهدة والمصاريف</title>
+    <meta name="theme-color" content="#0f172a">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="مصنع برو">
+
+    <!-- خط Cairo العربي الاحترافي -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Cairo', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Cairo', sans-serif;
+            background-color: #f1f5f9;
+            color: #0f172a;
+            -webkit-tap-highlight-color: transparent;
+        }
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        /* تنسيق الطباعة الرسمي الاحترافي */
+        @media print {
+            @page {
+                size: A4;
+                margin: 12mm;
+            }
+            body {
+                background: #ffffff !important;
+                color: #000000 !important;
+                padding: 0 !important;
+                margin: 0 !important;
+            }
+            body > *:not(#print-container) {
+                display: none !important;
+            }
+            #print-container {
+                display: block !important;
+                position: static !important;
+                width: 100% !important;
+                background: #ffffff !important;
+                color: #000000 !important;
+            }
+            .print-page-break {
+                page-break-after: always;
+                break-after: page;
+            }
+            .print-page-break:last-child {
+                page-break-after: auto;
+                break-after: auto;
+            }
+            .no-print {
+                display: none !important;
+            }
+        }
+    </style>
+</head>
+<body class="pb-24 md:pb-8 md:pr-64 min-h-screen flex flex-col">
+
+    <!-- حاوية الإشعارات العائمة (Toast) -->
+    <div id="toast-container" class="fixed top-4 left-4 right-4 md:left-6 md:right-auto md:w-96 z-50 flex flex-col gap-2 pointer-events-none no-print"></div>
+
+    <!-- حاوية الطباعة المخفية في الوضع العادي والظاهرة عند الطباعة -->
+    <div id="print-container" class="hidden"></div>
+
+    <!-- القائمة الجانبية للحواسيب (Desktop Sidebar) -->
+    <aside class="hidden md:flex md:flex-col md:fixed md:inset-y-0 md:right-0 md:w-64 bg-slate-900 text-white shadow-2xl z-30 no-print">
+        <div class="p-5 border-b border-slate-800 flex items-center gap-3">
+            <div id="sidebar-logo-box" class="w-11 h-11 rounded-xl bg-blue-600 flex items-center justify-center shadow-lg shadow-blue-600/30 overflow-hidden shrink-0">
+                <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path>
+                </svg>
+            </div>
+            <div class="min-w-0">
+                <h1 id="sidebar-company-name" class="font-extrabold text-base tracking-wide truncate">مصنع برو</h1>
+                <p id="sidebar-active-month-label" class="text-xs text-blue-400 font-semibold truncate">الشهر الحالي</p>
+            </div>
+        </div>
+
+        <nav class="flex-1 p-3.5 space-y-1.5 overflow-y-auto">
+            <button onclick="switchTab('dashboard')" data-nav="dashboard" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-bold transition-all bg-blue-600 text-white">
+                <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"></path></svg>
+                <span>لوحة القيادة</span>
+            </button>
+            <button onclick="switchTab('attendance')" data-nav="attendance" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-bold transition-all text-slate-300 hover:bg-slate-800 hover:text-white">
+                <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                <span>الحضور والإضافي</span>
+            </button>
+            <button onclick="switchTab('treasury')" data-nav="treasury" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-bold transition-all text-slate-300 hover:bg-slate-800 hover:text-white">
+                <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
+                <span>صندوق العُهدة والمصاريف</span>
+            </button>
+            <button onclick="switchTab('employees')" data-nav="employees" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-bold transition-all text-slate-300 hover:bg-slate-800 hover:text-white">
+                <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
+                <span>الموظفون والرواتب</span>
+            </button>
+            <button onclick="switchTab('archive')" data-nav="archive" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-bold transition-all text-slate-300 hover:bg-slate-800 hover:text-white">
+                <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4"></path></svg>
+                <span>أرشيف الشهور</span>
+            </button>
+            <button onclick="switchTab('settings')" data-nav="settings" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-bold transition-all text-slate-300 hover:bg-slate-800 hover:text-white">
+                <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                <span>الإعدادات والنسخ الاحتياطي</span>
+            </button>
+        </nav>
+
+        <div class="p-4 border-t border-slate-800">
+            <div class="bg-slate-800/90 rounded-xl p-3 text-xs text-slate-300 flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse shrink-0"></span>
+                <span>حفظ محلي آمن (IndexedDB)</span>
+            </div>
+        </div>
+    </aside>
+
+    <!-- الشريط العلوي (Mobile & Desktop Header) -->
+    <header class="bg-slate-900 text-white px-4 py-3 sticky top-0 z-20 shadow-md flex items-center justify-between md:bg-white md:text-slate-900 md:border-b md:border-slate-200 no-print">
+        <div class="flex items-center gap-2.5 min-w-0">
+            <div id="mobile-logo-box" class="w-9 h-9 rounded-xl bg-blue-600 flex items-center justify-center md:hidden overflow-hidden shrink-0">
+                <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path></svg>
+            </div>
+            <div class="min-w-0">
+                <div class="flex items-center gap-2">
+                    <h2 id="page-title" class="font-extrabold text-base md:text-xl truncate">لوحة القيادة</h2>
+                    <span id="header-month-pill" class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-blue-600/20 text-blue-300 md:bg-blue-50 md:text-blue-700">الشهر الحالي</span>
+                </div>
+                <p id="current-date-header" class="text-[11px] text-slate-400 md:text-slate-500 truncate"></p>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+            <button onclick="switchTab('treasury')" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-800 md:bg-slate-100 border border-slate-700 md:border-slate-200 transition hover:opacity-90">
+                <span class="text-slate-400 md:text-slate-500">العُهدة:</span>
+                <span id="header-treasury-balance" class="text-emerald-400 md:text-emerald-600 font-extrabold" dir="ltr">0 د.ج</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- المحتوى الرئيسي -->
+    <main class="flex-1 p-4 md:p-6 max-w-6xl w-full mx-auto space-y-6 no-print">
+
+        <!-- ========================================== -->
+        <!-- 1. تبويب لوحة القيادة (Dashboard)           -->
+        <!-- ========================================== -->
+        <section id="tab-dashboard" class="tab-content space-y-6">
+            <!-- بانر البيانات التجريبية إذا كانت قاعدة البيانات فارغة -->
+            <div id="empty-db-banner" class="hidden bg-gradient-to-l from-blue-600 to-indigo-700 text-white rounded-2xl p-5 shadow-lg">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                        <h3 class="font-extrabold text-lg">مرحباً بك في نظام إدارة المصنع والعُهدة!</h3>
+                        <p class="text-sm text-blue-100 mt-1">يمكنك البدء بإضافة موظفيك وحركات الخزنة مباشرة، أو تحميل بيانات تجريبية جاهزة لاستكشاف النظام.</p>
+                    </div>
+                    <button onclick="seedDemoData()" class="shrink-0 bg-white text-blue-700 hover:bg-blue-50 font-bold px-4 py-2.5 rounded-xl text-sm shadow transition">
+                        تحميل بيانات تجريبية
+                    </button>
+                </div>
+            </div>
+
+            <!-- بطاقة حالة العُهدة النقدية البارزة -->
+            <div id="dashboard-treasury-card" class="rounded-2xl p-5 md:p-6 text-white shadow-lg bg-gradient-to-br from-slate-800 to-slate-900 relative overflow-hidden">
+                <div class="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                        <div class="flex items-center gap-2 text-slate-300 text-xs font-semibold mb-1">
+                            <span>رصيد صندوق العُهدة النقدية الحالي</span>
+                            <span id="treasury-status-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-300">رصيد متوفر</span>
+                        </div>
+                        <div id="dash-treasury-balance" class="text-3xl md:text-4xl font-black tracking-tight mt-1" dir="ltr">0 د.ج</div>
+                        <p id="dash-treasury-alert" class="text-xs text-slate-300 mt-1.5">المبلغ المتبقي في يدك من الدفعات المستلمة من الخزنة.</p>
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                        <button onclick="openTransactionModal('deposit')" class="bg-emerald-500 hover:bg-emerald-600 text-white font-bold px-4 py-2.5 rounded-xl text-xs sm:text-sm shadow transition">
+                            + استلام من الخزنة
+                        </button>
+                        <button onclick="openTransactionModal('factory')" class="bg-white/15 hover:bg-white/25 text-white font-bold px-4 py-2.5 rounded-xl text-xs sm:text-sm backdrop-blur transition">
+                            - مصروف / سلفة
+                        </button>
+                    </div>
+                </div>
+
+                <!-- ملخص أرقام الصندوق -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-5 pt-4 border-t border-white/15 text-xs">
+                    <div>
+                        <span class="text-slate-300/80 block">المستلم من الخزنة (+)</span>
+                        <span id="dash-total-deposits" class="font-extrabold text-emerald-300 text-sm" dir="ltr">0 د.ج</span>
+                    </div>
+                    <div>
+                        <span class="text-slate-300/80 block">مصاريف المصنع (-)</span>
+                        <span id="dash-total-factory" class="font-extrabold text-amber-300 text-sm" dir="ltr">0 د.ج</span>
+                    </div>
+                    <div>
+                        <span class="text-slate-300/80 block">مصاريف الأكل (-)</span>
+                        <span id="dash-total-food" class="font-extrabold text-orange-300 text-sm" dir="ltr">0 د.ج</span>
+                    </div>
+                    <div>
+                        <span class="text-slate-300/80 block">سحوبات الموظفين (-)</span>
+                        <span id="dash-total-advances" class="font-extrabold text-rose-300 text-sm" dir="ltr">0 د.ج</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- إحصائيات سريعة لليوم والشهر -->
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4">
+                <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-bold text-slate-500">حضور اليوم</span>
+                        <span class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center font-bold text-sm">✓</span>
+                    </div>
+                    <div id="dash-today-present" class="text-2xl font-extrabold text-slate-800">0 / 0</div>
+                    <p class="text-[11px] text-slate-400 mt-1">عامل حاضر اليوم</p>
+                </div>
+
+                <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-bold text-slate-500">غياب اليوم</span>
+                        <span class="w-8 h-8 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center font-bold text-sm">✕</span>
+                    </div>
+                    <div id="dash-today-absent" class="text-2xl font-extrabold text-rose-600">0</div>
+                    <p class="text-[11px] text-slate-400 mt-1">عامل غائب اليوم</p>
+                </div>
+
+                <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-bold text-slate-500">إضافي الشهر</span>
+                        <span class="w-8 h-8 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center font-bold text-sm">+س</span>
+                    </div>
+                    <div id="dash-month-overtime" class="text-2xl font-extrabold text-blue-600">0 س</div>
+                    <p class="text-[11px] text-slate-400 mt-1">إجمالي الساعات الإضافية</p>
+                </div>
+
+                <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-bold text-slate-500">صافي رواتب الشهر</span>
+                        <span class="w-8 h-8 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center font-bold text-sm">د.ج</span>
+                    </div>
+                    <div id="dash-month-payroll" class="text-xl md:text-2xl font-extrabold text-slate-800" dir="ltr">0 د.ج</div>
+                    <p class="text-[11px] text-slate-400 mt-1">بعد الإضافي والحوافز والسلف</p>
+                </div>
+            </div>
+
+            <!-- إجراءات سريعة + آخر الحركات -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-100">
+                    <h3 class="font-bold text-slate-800 mb-4">إجراءات سريعة</h3>
+                    <div class="grid grid-cols-2 gap-3">
+                        <button onclick="switchTab('attendance')" class="p-3.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 font-bold text-xs sm:text-sm flex flex-col items-center justify-center gap-2 transition">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"></path></svg>
+                            <span>تسجيل حضور اليوم</span>
+                        </button>
+                        <button onclick="openTransactionModal('factory')" class="p-3.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 font-bold text-xs sm:text-sm flex flex-col items-center justify-center gap-2 transition">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                            <span>مصروف مصنع + فاتورة</span>
+                        </button>
+                        <button onclick="openTransactionModal('food')" class="p-3.5 rounded-xl bg-orange-50 hover:bg-orange-100 text-orange-800 font-bold text-xs sm:text-sm flex flex-col items-center justify-center gap-2 transition">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
+                            <span>تسجيل مصروف أكل</span>
+                        </button>
+                        <button onclick="openTransactionModal('advance')" class="p-3.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold text-xs sm:text-sm flex flex-col items-center justify-center gap-2 transition">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
+                            <span>سلفة / سحب موظف</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-100">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="font-bold text-slate-800">آخر حركات العُهدة والمصاريف</h3>
+                        <button onclick="switchTab('treasury')" class="text-xs font-bold text-blue-600 hover:underline">عرض السجل الكامل</button>
+                    </div>
+                    <div id="dash-recent-transactions" class="space-y-2.5"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- 2. تبويب الحضور والإضافي (Attendance)      -->
+        <!-- ========================================== -->
+        <section id="tab-attendance" class="tab-content hidden space-y-5">
+            <div class="bg-white p-4 md:p-5 rounded-2xl shadow-sm border border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div class="flex items-center gap-3">
+                    <label for="attendance-date" class="font-bold text-sm text-slate-700">تاريخ اليوم:</label>
+                    <input type="date" id="attendance-date" onchange="renderAttendanceList()" class="bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-sm font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <button onclick="markAllPresent()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-4 py-2.5 rounded-xl text-xs sm:text-sm shadow-sm flex items-center gap-1.5 transition">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path></svg>
+                        <span>تحضير الكل بلمسة واحدة</span>
+                    </button>
+                    <button onclick="exportAttendanceCSV()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold px-3.5 py-2.5 rounded-xl text-xs sm:text-sm transition">
+                        تصدير Excel
+                    </button>
+                </div>
+            </div>
+
+            <div id="attendance-list" class="space-y-3"></div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- 3. تبويب صندوق العُهدة والمصاريف (Treasury)-->
+        <!-- ========================================== -->
+        <section id="tab-treasury" class="tab-content hidden space-y-5">
+            <!-- بطاقة ملخص الصندوق المفصلة -->
+            <div id="treasury-hero-card" class="rounded-2xl p-5 md:p-6 text-white shadow-lg bg-slate-900">
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                    <div>
+                        <span class="text-xs text-slate-300 font-semibold">الرصيد الفعلي المتبقي في صندوق العُهدة</span>
+                        <div id="treasury-page-balance" class="text-3xl md:text-4xl font-black mt-1" dir="ltr">0 د.ج</div>
+                        <p id="treasury-page-note" class="text-xs text-slate-300 mt-1.5">المعادلة: إجمالي المستلم من الخزنة - (مصاريف المصنع + مصاريف الأكل + سحوبات العمال)</p>
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                        <button onclick="openTransactionModal('deposit')" class="bg-emerald-500 hover:bg-emerald-600 text-white font-bold px-3.5 py-2.5 rounded-xl text-xs sm:text-sm shadow transition">
+                            + استلام من الخزنة
+                        </button>
+                        <button onclick="openTransactionModal('factory')" class="bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold px-3.5 py-2.5 rounded-xl text-xs sm:text-sm shadow transition">
+                            - مصروف مصنع
+                        </button>
+                        <button onclick="openTransactionModal('food')" class="bg-orange-500 hover:bg-orange-600 text-white font-bold px-3.5 py-2.5 rounded-xl text-xs sm:text-sm shadow transition">
+                            - مصروف أكل
+                        </button>
+                        <button onclick="openTransactionModal('advance')" class="bg-rose-500 hover:bg-rose-600 text-white font-bold px-3.5 py-2.5 rounded-xl text-xs sm:text-sm shadow transition">
+                            - سلفة موظف
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- شريط الفلترة والطباعة والتصدير -->
+            <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 sm:pb-0">
+                    <button onclick="setTreasuryFilter('all')" data-tfilter="all" class="tfilter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-900 text-white shrink-0">الكل</button>
+                    <button onclick="setTreasuryFilter('deposit')" data-tfilter="deposit" class="tfilter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 shrink-0">الخزنة (+)</button>
+                    <button onclick="setTreasuryFilter('factory')" data-tfilter="factory" class="tfilter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 shrink-0">مصاريف المصنع</button>
+                    <button onclick="setTreasuryFilter('food')" data-tfilter="food" class="tfilter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 shrink-0">مصاريف الأكل</button>
+                    <button onclick="setTreasuryFilter('advance')" data-tfilter="advance" class="tfilter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 shrink-0">سحوبات العمال</button>
+                </div>
+
+                <div class="flex items-center gap-2 shrink-0">
+                    <button onclick="printTreasuryReport()" class="bg-blue-600 hover:bg-blue-700 text-white font-bold px-3.5 py-2 rounded-xl text-xs flex items-center gap-1.5 shadow-sm transition">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
+                        <span>طباعة كشف العُهدة</span>
+                    </button>
+                    <button onclick="exportTreasuryCSV()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold px-3 py-2 rounded-xl text-xs transition">
+                        Excel
+                    </button>
+                </div>
+            </div>
+
+            <!-- قائمة حركات العُهدة -->
+            <div id="treasury-list" class="space-y-3"></div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- 4. تبويب الموظفون والرواتب (Employees)     -->
+        <!-- ========================================== -->
+        <section id="tab-employees" class="tab-content hidden space-y-5">
+            <div class="bg-white p-4 md:p-5 rounded-2xl shadow-sm border border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <h3 class="font-extrabold text-slate-800 text-base">كشف الموظفين واحتساب الرواتب الشهرية</h3>
+                    <p class="text-xs text-slate-500 mt-0.5">يُحسب الصافي تلقائياً: الأجر المستحق + الساعات الإضافية + المكافآت - الغيابات - السحوبات</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <button onclick="openEmployeeModal()" class="bg-blue-600 hover:bg-blue-700 text-white font-bold px-4 py-2.5 rounded-xl text-xs sm:text-sm shadow transition">
+                        + إضافة موظف
+                    </button>
+                    <button onclick="printAllPayslips()" class="bg-slate-800 hover:bg-slate-900 text-white font-bold px-4 py-2.5 rounded-xl text-xs sm:text-sm flex items-center gap-1.5 shadow transition">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
+                        <span>طباعة كل الرواتب</span>
+                    </button>
+                    <button onclick="exportPayrollCSV()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold px-3.5 py-2.5 rounded-xl text-xs sm:text-sm transition">
+                        Excel
+                    </button>
+                </div>
+            </div>
+
+            <!-- قائمة بطاقات الموظفين والرواتب -->
+            <div id="employees-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- 5. تبويب أرشيف الشهور (Archive)            -->
+        <!-- ========================================== -->
+        <section id="tab-archive" class="tab-content hidden space-y-5">
+            <!-- بطاقة إغلاق الشهر الحالي وأرشفته -->
+            <div class="bg-gradient-to-l from-slate-800 to-slate-900 text-white rounded-2xl p-5 md:p-6 shadow-lg flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div>
+                    <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/20 text-amber-300">إدارة الفترات المحاسبية</span>
+                    <h3 class="font-extrabold text-lg mt-2">إغلاق الشهر الحالي (<span id="archive-current-month-name"></span>) وأرشفته</h3>
+                    <p class="text-xs text-slate-300 mt-1 max-w-2xl leading-relaxed">
+                        عند انتهاء الشهر ودفع الرواتب، اضغط على زر الأرشفة لحفظ نسخة كاملة من كشوفات الرواتب وصندوق العُهدة في الأرشيف أدناه، وبدء شهر جديد بسجلات حضور وسحوبات ومكافآت نظيفة.
+                    </p>
+                </div>
+                <button onclick="openCloseMonthModal()" class="shrink-0 bg-amber-500 hover:bg-amber-600 text-slate-950 font-extrabold px-5 py-3 rounded-xl text-sm shadow-lg transition">
+                    إغلاق الشهر الحالي وأرشفته
+                </button>
+            </div>
+
+            <!-- قائمة الشهور المؤرشفة -->
+            <div class="space-y-3">
+                <h4 class="font-bold text-slate-800 text-sm">سجل الشهور المؤرشفة السابقة</h4>
+                <div id="archive-list" class="space-y-3"></div>
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- 6. تبويب الإعدادات والنسخ الاحتياطي         -->
+        <!-- ========================================== -->
+        <section id="tab-settings" class="tab-content hidden space-y-6">
+            <!-- هوية المصنع / الشركة -->
+            <div class="bg-white rounded-2xl p-5 md:p-6 shadow-sm border border-slate-100 space-y-5">
+                <div class="border-b border-slate-100 pb-3">
+                    <h3 class="font-extrabold text-slate-800 text-base">هوية المصنع والشركة (تظهر أعلى الفواتير والكشوفات)</h3>
+                    <p class="text-xs text-slate-500 mt-0.5">قم بإدخال اسم المصنع، الشعار، والملاحظة الختامية التي تطبع أسفل كشوفات الرواتب.</p>
+                </div>
+
+                <form onsubmit="saveCompanySettings(event)" class="space-y-4">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1.5">اسم المصنع / الشركة *</label>
+                            <input type="text" id="set-company-name" required placeholder="مثال: مصنع النور للصناعات البلاستيكية" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1.5">العنوان ورقم الهاتف (اختياري)</label>
+                            <input type="text" id="set-company-info" placeholder="مثال: المنطقة الصناعية - الجزائر | 0550 00 00 00" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-center">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1.5">شعار المصنع / الشركة (Logo)</label>
+                            <input type="file" id="set-company-logo-input" accept="image/*" onchange="handleLogoUpload(event)" class="w-full text-xs text-slate-500 file:ml-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100">
+                            <p class="text-[11px] text-slate-400 mt-1">يُضغط الشعار تلقائياً ويُحفظ داخل قاعدة البيانات.</p>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <div id="settings-logo-preview" class="w-16 h-16 rounded-2xl bg-slate-100 border border-slate-200 flex items-center justify-center overflow-hidden text-xs text-slate-400 font-bold">
+                                بدون شعار
+                            </div>
+                            <button type="button" onclick="removeCompanyLogo()" class="text-xs font-bold text-rose-600 hover:underline">حذف الشعار</button>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1.5">الملاحظة الختامية الثابتة أسفل كشوفات الرواتب</label>
+                        <textarea id="set-footer-note" rows="2" placeholder="يُعتبر توقيع العامل أدناه إقراراً باستلام كامل مستحقاته المالية عن الفترة المحددة." class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+                    </div>
+
+                    <div class="flex justify-end">
+                        <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white font-bold px-6 py-2.5 rounded-xl text-sm shadow transition">
+                            حفظ إعدادات المصنع
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- النسخ الاحتياطي وتصدير/استيراد البيانات -->
+            <div class="bg-white rounded-2xl p-5 md:p-6 shadow-sm border border-slate-100 space-y-4">
+                <div class="border-b border-slate-100 pb-3">
+                    <h3 class="font-extrabold text-slate-800 text-base">النسخ الاحتياطي ونقل البيانات (JSON)</h3>
+                    <p class="text-xs text-slate-500 mt-0.5">احفظ نسخة احتياطية كاملة على هاتفك أو أرسلها للمدراء، ويمكنك استعادتها في أي وقت.</p>
+                </div>
+
+                <div class="flex flex-wrap gap-3">
+                    <button onclick="exportFullBackupJSON()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-4 py-2.5 rounded-xl text-xs sm:text-sm flex items-center gap-2 shadow transition">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                        <span>تصدير نسخة احتياطية كاملة (JSON)</span>
+                    </button>
+
+                    <label class="cursor-pointer bg-slate-800 hover:bg-slate-900 text-white font-bold px-4 py-2.5 rounded-xl text-xs sm:text-sm flex items-center gap-2 shadow transition">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path></svg>
+                        <span>استيراد نسخة احتياطية (JSON)</span>
+                        <input type="file" accept=".json" onchange="importFullBackupJSON(event)" class="hidden">
+                    </label>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- شريط التنقل السفلي للهواتف (Mobile Bottom Navigation) -->
+    <nav class="md:hidden fixed bottom-0 inset-x-0 bg-white border-t border-slate-200 z-30 flex items-center justify-around py-1.5 px-1 shadow-lg no-print">
+        <button onclick="switchTab('dashboard')" data-nav="dashboard" class="nav-btn flex-1 flex flex-col items-center justify-center py-1.5 rounded-xl text-[10px] font-bold text-blue-600">
+            <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"></path></svg>
+            <span>الرئيسية</span>
+        </button>
+        <button onclick="switchTab('attendance')" data-nav="attendance" class="nav-btn flex-1 flex flex-col items-center justify-center py-1.5 rounded-xl text-[10px] font-bold text-slate-500">
+            <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+            <span>الحضور</span>
+        </button>
+        <button onclick="switchTab('treasury')" data-nav="treasury" class="nav-btn flex-1 flex flex-col items-center justify-center py-1.5 rounded-xl text-[10px] font-bold text-slate-500">
+            <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
+            <span>العُهدة</span>
+        </button>
+        <button onclick="switchTab('employees')" data-nav="employees" class="nav-btn flex-1 flex flex-col items-center justify-center py-1.5 rounded-xl text-[10px] font-bold text-slate-500">
+            <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+            <span>الرواتب</span>
+        </button>
+        <button onclick="switchTab('archive')" data-nav="archive" class="nav-btn flex-1 flex flex-col items-center justify-center py-1.5 rounded-xl text-[10px] font-bold text-slate-500">
+            <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4"></path></svg>
+            <span>الأرشيف</span>
+        </button>
+        <button onclick="switchTab('settings')" data-nav="settings" class="nav-btn flex-1 flex flex-col items-center justify-center py-1.5 rounded-xl text-[10px] font-bold text-slate-500">
+            <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path></svg>
+            <span>الإعدادات</span>
+        </button>
+    </nav>
+
+    <!-- ========================================== -->
+    <!-- النوافذ المنبثقة (Modals)                   -->
+    <!-- ========================================== -->
+
+    <!-- 1. نافذة إضافة / تعديل موظف -->
+    <div id="modal-employee" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-40 hidden flex items-center justify-center p-4 no-print">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <h3 id="emp-modal-title" class="font-extrabold text-lg text-slate-800">إضافة موظف جديد</h3>
+                <button onclick="closeModal('modal-employee')" class="text-slate-400 hover:text-slate-600 font-bold text-xl">✕</button>
+            </div>
+            <form onsubmit="saveEmployee(event)" class="space-y-3.5">
+                <input type="hidden" id="emp-id">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">الاسم الكامل للعامل *</label>
+                    <input type="text" id="emp-name" required placeholder="مثال: محمد أمين بن علي" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">المنصب / الوظيفة *</label>
+                    <input type="text" id="emp-role" required placeholder="مثال: مشغل آلة / عامل إنتاج" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">نظام الأجر *</label>
+                        <select id="emp-pay-type" onchange="updatePayTypeHint()" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            <option value="monthly">راتب شهري (30 يوم)</option>
+                            <option value="daily">أجرة يومية</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label id="emp-base-salary-label" class="block text-xs font-bold text-slate-700 mb-1">الراتب الشهري (د.ج) *</label>
+                        <input type="number" id="emp-base-salary" required min="0" step="any" placeholder="45000" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">سعر الساعة الإضافية (د.ج) *</label>
+                    <input type="number" id="emp-overtime-rate" required min="0" step="any" placeholder="350" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+                <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
+                    <button type="button" onclick="closeModal('modal-employee')" class="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 bg-slate-100 hover:bg-slate-200">إلغاء</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl text-xs font-bold text-white bg-blue-600 hover:bg-blue-700 shadow">حفظ الموظف</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 2. نافذة تسجيل حركة في صندوق العُهدة والمصاريف -->
+    <div id="modal-transaction" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-40 hidden flex items-center justify-center p-4 no-print">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4 max-h-[92vh] overflow-y-auto">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <h3 id="tx-modal-title" class="font-extrabold text-lg text-slate-800">تسجيل حركة مالية</h3>
+                <button onclick="closeModal('modal-transaction')" class="text-slate-400 hover:text-slate-600 font-bold text-xl">✕</button>
+            </div>
+            <form onsubmit="saveTransaction(event)" class="space-y-3.5">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">نوع الحركة *</label>
+                    <select id="tx-type" onchange="onTxTypeChange()" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        <option value="deposit">+ استلام مبلغ من الخزنة (تغذية العُهدة)</option>
+                        <option value="factory">- مصروف للمصنع (صيانة، مستلزمات، كهرباء...)</option>
+                        <option value="food">- مصروف أكل (وجبات العمال / إطعام)</option>
+                        <option value="advance">- سحب / سلفة لموظف (تُطرح من العُهدة والراتب)</option>
+                    </select>
+                </div>
+
+                <!-- اختيار الموظف يظهر فقط عند اختيار سلفة موظف -->
+                <div id="tx-employee-wrapper" class="hidden">
+                    <label class="block text-xs font-bold text-slate-700 mb-1">اختر الموظف *</label>
+                    <select id="tx-employee-id" class="w-full bg-rose-50 border border-rose-200 rounded-xl px-3.5 py-2.5 text-sm font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-rose-500"></select>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">المبلغ (د.ج) *</label>
+                        <input type="number" id="tx-amount" required min="1" step="any" placeholder="5000" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm font-extrabold focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">التاريخ *</label>
+                        <input type="date" id="tx-date" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">البيان / الملاحظة *</label>
+                    <input type="text" id="tx-note" required placeholder="مثال: شراء قطع غيار آلة التغليف" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+
+                <!-- إرفاق صورة الفاتورة (اختياري) -->
+                <div id="tx-receipt-wrapper" class="bg-slate-50 p-3 rounded-xl border border-dashed border-slate-300">
+                    <label class="block text-xs font-bold text-slate-700 mb-1">إرفاق صورة الفاتورة (اختياري إن وُجدت)</label>
+                    <input type="file" id="tx-receipt-input" accept="image/*" onchange="handleReceiptUpload(event)" class="w-full text-xs text-slate-500 file:ml-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-amber-100 file:text-amber-800 hover:file:bg-amber-200">
+                    <div id="tx-receipt-preview-box" class="hidden mt-2 flex items-center justify-between bg-white p-2 rounded-lg border border-slate-200">
+                        <img id="tx-receipt-preview" src="" alt="معاينة الفاتورة" class="h-12 w-12 object-cover rounded">
+                        <span class="text-[11px] text-emerald-600 font-bold">تم تجهيز الصورة ✓</span>
+                        <button type="button" onclick="clearReceiptUpload()" class="text-xs text-rose-600 font-bold">إزالة</button>
+                    </div>
+                </div>
+
+                <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
+                    <button type="button" onclick="closeModal('modal-transaction')" class="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 bg-slate-100 hover:bg-slate-200">إلغاء</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl text-xs font-bold text-white bg-blue-600 hover:bg-blue-700 shadow">حفظ العملية</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 3. نافذة إضافة مكافأة / حافز لموظف -->
+    <div id="modal-bonus" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-40 hidden flex items-center justify-center p-4 no-print">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <h3 class="font-extrabold text-lg text-slate-800">إضافة مكافأة / حافز مالي</h3>
+                <button onclick="closeModal('modal-bonus')" class="text-slate-400 hover:text-slate-600 font-bold text-xl">✕</button>
+            </div>
+            <form onsubmit="saveBonus(event)" class="space-y-3.5">
+                <input type="hidden" id="bonus-emp-id">
+                <div class="bg-emerald-50 text-emerald-800 px-3.5 py-2.5 rounded-xl text-xs font-bold">
+                    الموظف: <span id="bonus-emp-name"></span>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">قيمة المكافأة (د.ج) *</label>
+                        <input type="number" id="bonus-amount" required min="1" step="any" placeholder="3000" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm font-extrabold focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">التاريخ *</label>
+                        <input type="date" id="bonus-date" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">سبب المكافأة / الحافز *</label>
+                    <input type="text" id="bonus-reason" required placeholder="مثال: حافز إنتاجية والتزام بالعمل" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                </div>
+                <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
+                    <button type="button" onclick="closeModal('modal-bonus')" class="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 bg-slate-100 hover:bg-slate-200">إلغاء</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 shadow">إضافة المكافأة</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 4. نافذة عرض صورة الفاتورة بالحجم الكامل -->
+    <div id="modal-image-viewer" class="fixed inset-0 bg-slate-950/85 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4 no-print" onclick="closeModal('modal-image-viewer')">
+        <div class="max-w-2xl w-full bg-white rounded-2xl p-3 shadow-2xl space-y-2" onclick="event.stopPropagation()">
+            <div class="flex items-center justify-between px-2 py-1">
+                <span id="viewer-title" class="font-bold text-sm text-slate-800">صورة الفاتورة المرفقة</span>
+                <button onclick="closeModal('modal-image-viewer')" class="text-slate-500 hover:text-slate-800 font-bold text-lg">✕</button>
+            </div>
+            <div class="max-h-[75vh] overflow-auto flex items-center justify-center bg-slate-100 rounded-xl p-2">
+                <img id="viewer-img" src="" alt="الفاتورة" class="max-w-full h-auto rounded-lg">
+            </div>
+        </div>
+    </div>
+
+    <!-- 5. نافذة تأكيد إغلاق الشهر وأرشفته -->
+    <div id="modal-close-month" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-40 hidden flex items-center justify-center p-4 no-print">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <h3 class="font-extrabold text-lg text-slate-800">إغلاق الشهر وأرشفته</h3>
+                <button onclick="closeModal('modal-close-month')" class="text-slate-400 hover:text-slate-600 font-bold text-xl">✕</button>
+            </div>
+            <div class="space-y-3 text-xs sm:text-sm text-slate-600 leading-relaxed">
+                <p>سيتم حفظ نسخة كاملة من كافة كشوفات الرواتب، الحضور، وحركات العُهدة لشهر <strong id="modal-close-month-label" class="text-slate-900"></strong> في تبويب <strong>الأرشيف</strong>.</p>
+                <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 text-amber-900 text-xs space-y-1.5">
+                    <label class="flex items-center gap-2 font-bold cursor-pointer">
+                        <input type="checkbox" id="carry-over-treasury" checked class="rounded text-blue-600 w-4 h-4">
+                        <span>ترحيل الرصيد المتبقي في العُهدة النقدية إلى الشهر الجديد</span>
+                    </label>
+                    <p class="text-[11px] text-amber-800">سيتم تصفير عدادات الحضور والغياب والإضافي والسحوبات والمكافآت للموظفين لبدء الشهر الجديد.</p>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">اسم الفترة الجديدة (الشهر القادم)</label>
+                    <input type="text" id="next-month-label-input" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-sm font-bold text-slate-800">
+                </div>
+            </div>
+            <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
+                <button type="button" onclick="closeModal('modal-close-month')" class="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 bg-slate-100 hover:bg-slate-200">إلغاء</button>
+                <button type="button" onclick="confirmCloseAndArchiveMonth()" class="px-5 py-2 rounded-xl text-xs font-bold text-slate-950 bg-amber-500 hover:bg-amber-600 shadow">تأكيد الأرشفة وبدء شهر جديد</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- البرمجة الكاملة للتطبيق (IndexedDB + Logic) -->
+    <!-- ========================================== -->
+    <script>
+        // ==========================================
+        // 1. إدارة قاعدة البيانات المحلية IndexedDB
+        // ==========================================
+        const DB_NAME = 'FactoryProERP_DZ_DB';
+        const DB_VERSION = 1;
+        let db = null;
+
+        // الحالة العامة للتطبيق في الذاكرة
+        let state = {
+            settings: {
+                companyName: 'مصنع برو للصناعات',
+                companyInfo: 'الجزائر',
+                companyLogo: '',
+                footerNote: 'يُعتبر توقيع العامل أدناه إقراراً باستلام كامل مستحقاته المالية عن الفترة المحددة، وتُراجع أي ملاحظة خلال 48 ساعة من تاريخ الاستلام.',
+                activePeriodLabel: getDefaultMonthLabel()
+            },
+            employees: [],
+            attendance: [], // { id, date, employeeId, status: 'present'|'absent', overtimeHours: number }
+            transactions: [], // { id, type: 'deposit'|'factory'|'food'|'advance', amount, date, note, employeeId?, receiptImg? }
+            bonuses: [], // { id, employeeId, amount, date, reason }
+            archives: [] // { id, periodLabel, closedAt, summary, employeesPayroll, transactions }
+        };
+
+        let currentTab = 'dashboard';
+        let treasuryFilter = 'all';
+        let tempReceiptBase64 = '';
+
+        function getDefaultMonthLabel() {
+            const months = ['جانفي', 'فيفري', 'مارس', 'أفريل', 'ماي', 'جوان', 'جويلية', 'أوت', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+            const d = new Date();
+            return `${months[d.getMonth()]} ${d.getFullYear()}`;
+        }
+
+        function getTodayISO() {
+            const d = new Date();
+            const offset = d.getTimezoneOffset() * 60000;
+            return new Date(d.getTime() - offset).toISOString().split('T')[0];
+        }
+
+        function initDB() {
+            return new Promise((resolve, reject) => {
+                const request = indexedDB.open(DB_NAME, DB_VERSION);
+
+                request.onupgradeneeded = (e) => {
+                    const database = e.target.result;
+                    if (!database.objectStoreNames.contains('app_state')) {
+                        database.createObjectStore('app_state', { keyPath: 'key' });
+                    }
+                };
+
+                request.onsuccess = (e) => {
+                    db = e.target.result;
+                    resolve(db);
+                };
+
+                request.onerror = (e) => {
+                    console.error('IndexedDB Error:', e);
+                    reject(e);
+                };
+            });
+        }
+
+        async function loadStateFromDB() {
+            if (!db) await initDB();
+            return new Promise((resolve) => {
+                const tx = db.transaction('app_state', 'readonly');
+                const store = tx.objectStore('app_state');
+                const req = store.get('main_data');
+
+                req.onsuccess = () => {
+                    if (req.result && req.result.data) {
+                        state = { ...state, ...req.result.data };
+                    }
+                    resolve();
+                };
+                req.onerror = () => resolve();
+            });
+        }
+
+        async function saveStateToDB() {
+            if (!db) await initDB();
+            return new Promise((resolve, reject) => {
+                const tx = db.transaction('app_state', 'readwrite');
+                const store = tx.objectStore('app_state');
+                const req = store.put({ key: 'main_data', data: state });
+
+                req.onsuccess = () => resolve();
+                req.onerror = (e) => reject(e);
+            });
+        }
+
+        // ==========================================
+        // 2. دوال المساعدة والتنسيق
+        // ==========================================
+        function formatDZD(amount) {
+            const num = Number(amount) || 0;
+            return num.toLocaleString('fr-DZ', { minimumFractionDigits: 0, maximumFractionDigits: 2 }) + ' د.ج';
+        }
+
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const colors = {
+                success: 'bg-slate-900 text-white border-r-4 border-emerald-500',
+                error: 'bg-rose-900 text-white border-r-4 border-rose-400',
+                warning: 'bg-amber-900 text-white border-r-4 border-amber-400'
+            };
+            toast.className = `${colors[type] || colors.success} px-4 py-3 rounded-xl shadow-xl text-xs sm:text-sm font-bold flex items-center justify-between gap-3 pointer-events-auto transition-all duration-300 transform translate-y-0 opacity-100`;
+            toast.innerHTML = `<span>${message}</span>`;
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', '-translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 3200);
+        }
+
+        function openModal(id) {
+            document.getElementById(id).classList.remove('hidden');
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).classList.add('hidden');
+        }
+
+        // ضغط الصور (الفواتير والشعار) لتعمل بسلاسة في IndexedDB
+        function compressImage(file, maxWidth = 800, quality = 0.72) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = (event) => {
+                    const img = new Image();
+                    img.onload = () => {
+                        const canvas = document.createElement('canvas');
+                        let width = img.width;
+                        let height = img.height;
+
+                        if (width > maxWidth) {
+                            height = Math.round((height * maxWidth) / width);
+                            width = maxWidth;
+                        }
+                        canvas.width = width;
+                        canvas.height = height;
+                        const ctx = canvas.getContext('2d');
+                        ctx.drawImage(img, 0, 0, width, height);
+                        resolve(canvas.toDataURL('image/jpeg', quality));
+                    };
+                    img.onerror = reject;
+                    img.src = event.target.result;
+                };
+                reader.onerror = reject;
+                reader.readAsDataURL(file);
+            });
+        }
+
+        // ==========================================
+        // 3. حسابات العُهدة والرواتب بدقة محاسبية
+        // ==========================================
+        function getTreasurySummary() {
+            let deposits = 0;
+            let factory = 0;
+            let food = 0;
+            let advances = 0;
+
+            state.transactions.forEach(tx => {
+                const amt = Number(tx.amount) || 0;
+                if (tx.type === 'deposit') deposits += amt;
+                else if (tx.type === 'factory') factory += amt;
+                else if (tx.type === 'food') food += amt;
+                else if (tx.type === 'advance') advances += amt;
+            });
+
+            const totalExpenses = factory + food + advances;
+            const balance = deposits - totalExpenses;
+
+            return { deposits, factory, food, advances, totalExpenses, balance };
+        }
+
+        function calculateEmployeePayroll(emp) {
+            const empAttendance = state.attendance.filter(a => a.employeeId === emp.id);
+            const presentDays = empAttendance.filter(a => a.status === 'present').length;
+            const absentDays = empAttendance.filter(a => a.status === 'absent').length;
+            const overtimeHours = empAttendance.reduce((sum, a) => sum + (Number(a.overtimeHours) || 0), 0);
+
+            const baseSalary = Number(emp.baseSalary) || 0;
+            const overtimeRate = Number(emp.overtimeRate) || 0;
+
+            let earnedBase = 0;
+            let absenceDeduction = 0;
+            let dailyRate = 0;
+
+            if (emp.payType === 'monthly') {
+                dailyRate = baseSalary / 30;
+                absenceDeduction = absentDays * dailyRate;
+                earnedBase = Math.max(0, baseSalary - absenceDeduction);
+            } else {
+                dailyRate = baseSalary;
+                earnedBase = presentDays * dailyRate;
+                absenceDeduction = 0; // في الأجر اليومي يُحسب فقط أيام العمل الفعلية
+            }
+
+            const overtimePay = overtimeHours * overtimeRate;
+
+            const empBonuses = state.bonuses.filter(b => b.employeeId === emp.id);
+            const totalBonuses = empBonuses.reduce((sum, b) => sum + (Number(b.amount) || 0), 0);
+
+            const empAdvances = state.transactions.filter(t => t.type === 'advance' && t.employeeId === emp.id);
+            const totalAdvances = empAdvances.reduce((sum, t) => sum + (Number(t.amount) || 0), 0);
+
+            const netSalary = Math.round(earnedBase + overtimePay + totalBonuses - totalAdvances);
+
+            return {
+                employee: emp,
+                presentDays,
+                absentDays,
+                overtimeHours,
+                dailyRate: Math.round(dailyRate),
+                earnedBase: Math.round(earnedBase),
+                absenceDeduction: Math.round(absenceDeduction),
+                overtimePay: Math.round(overtimePay),
+                totalBonuses: Math.round(totalBonuses),
+                totalAdvances: Math.round(totalAdvances),
+                netSalary
+            };
+        }
+
+        // ==========================================
+        // 4. التنقل وتحديث الواجهة (UI Rendering)
+        // ==========================================
+        function switchTab(tabName) {
+            currentTab = tabName;
+            document.querySelectorAll('.tab-content').forEach(sec => sec.classList.add('hidden'));
+            document.getElementById(`tab-${tabName}`).classList.remove('hidden');
+
+            const titles = {
+                dashboard: 'لوحة القيادة',
+                attendance: 'سجل الحضور والإضافي',
+                treasury: 'صندوق العُهدة والمصاريف',
+                employees: 'إدارة الموظفين والرواتب',
+                archive: 'أرشيف الشهور السابقة',
+                settings: 'إعدادات المصنع والنسخ الاحتياطي'
+            };
+            document.getElementById('page-title').textContent = titles[tabName] || 'مصنع برو';
+
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                const isTarget = btn.getAttribute('data-nav') === tabName;
+                if (btn.closest('aside')) {
+                    btn.className = `nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-bold transition-all ${isTarget ? 'bg-blue-600 text-white shadow-lg shadow-blue-600/20' : 'text-slate-300 hover:bg-slate-800 hover:text-white'}`;
+                } else {
+                    btn.className = `nav-btn flex-1 flex flex-col items-center justify-center py-1.5 rounded-xl text-[10px] font-bold transition ${isTarget ? 'text-blue-600 bg-blue-50' : 'text-slate-500'}`;
+                }
+            });
+
+            renderAll();
+        }
+
+        function renderBranding() {
+            const name = state.settings.companyName || 'مصنع برو';
+            const logo = state.settings.companyLogo;
+            const period = state.settings.activePeriodLabel || getDefaultMonthLabel();
+
+            document.getElementById('sidebar-company-name').textContent = name;
+            document.getElementById('sidebar-active-month-label').textContent = period;
+            document.getElementById('header-month-pill').textContent = period;
+            document.getElementById('archive-current-month-name').textContent = period;
+
+            const defaultSvg = `<svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path></svg>`;
+            const imgHtml = logo ? `<img src="${logo}" alt="Logo" class="w-full h-full object-cover">` : defaultSvg;
+
+            document.getElementById('sidebar-logo-box').innerHTML = imgHtml;
+            document.getElementById('mobile-logo-box').innerHTML = imgHtml;
+
+            // تعبئة حقول الإعدادات
+            document.getElementById('set-company-name').value = state.settings.companyName || '';
+            document.getElementById('set-company-info').value = state.settings.companyInfo || '';
+            document.getElementById('set-footer-note').value = state.settings.footerNote || '';
+
+            const previewBox = document.getElementById('settings-logo-preview');
+            if (logo) {
+                previewBox.innerHTML = `<img src="${logo}" alt="Logo" class="w-full h-full object-cover">`;
+            } else {
+                previewBox.textContent = 'بدون شعار';
+            }
+        }
+
+        function renderDashboard() {
+            const isEmpty = state.employees.length === 0 && state.transactions.length === 0;
+            document.getElementById('empty-db-banner').classList.toggle('hidden', !isEmpty);
+
+            const tSum = getTreasurySummary();
+            const isNegative = tSum.balance < 0;
+
+            // تحديث الهيدر
+            const headerBal = document.getElementById('header-treasury-balance');
+            headerBal.textContent = formatDZD(tSum.balance);
+            headerBal.className = `font-extrabold ${isNegative ? 'text-rose-400 md:text-rose-600' : 'text-emerald-400 md:text-emerald-600'}`;
+
+            // تحديث بطاقة العهدة الرئيسية
+            const card = document.getElementById('dashboard-treasury-card');
+            const badge = document.getElementById('treasury-status-badge');
+            const alertText = document.getElementById('dash-treasury-alert');
+
+            if (isNegative) {
+                card.className = 'rounded-2xl p-5 md:p-6 text-white shadow-lg bg-gradient-to-br from-rose-900 via-rose-800 to-slate-900 relative overflow-hidden';
+                badge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-500/30 text-rose-200 animate-pulse';
+                badge.textContent = 'عجز / مصروف من مالك الخاص';
+                alertText.innerHTML = `تنبيه: لقد تجاوزت المبلغ المستلم من الخزنة وصَرفت من مالك الخاص مبلغ <strong class="underline">${formatDZD(Math.abs(tSum.balance))}</strong> (سيُخصم تلقائياً عند سحب دفعة جديدة).`;
+            } else {
+                card.className = 'rounded-2xl p-5 md:p-6 text-white shadow-lg bg-gradient-to-br from-slate-800 to-slate-900 relative overflow-hidden';
+                badge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-300';
+                badge.textContent = 'رصيد متوفر في الصندوق';
+                alertText.textContent = 'المبلغ المتبقي في يدك حالياً من السحوبات المستلمة من الخزنة.';
+            }
+
+            document.getElementById('dash-treasury-balance').textContent = formatDZD(tSum.balance);
+            document.getElementById('dash-total-deposits').textContent = formatDZD(tSum.deposits);
+            document.getElementById('dash-total-factory').textContent = formatDZD(tSum.factory);
+            document.getElementById('dash-total-food').textContent = formatDZD(tSum.food);
+            document.getElementById('dash-total-advances').textContent = formatDZD(tSum.advances);
+
+            // إحصائيات اليوم والشهر
+            const today = getTodayISO();
+            const todayRecords = state.attendance.filter(a => a.date === today);
+            const presentCount = todayRecords.filter(a => a.status === 'present').length;
+            const absentCount = todayRecords.filter(a => a.status === 'absent').length;
+
+            document.getElementById('dash-today-present').textContent = `${presentCount} / ${state.employees.length}`;
+            document.getElementById('dash-today-absent').textContent = absentCount;
+
+            const totalOvertime = state.attendance.reduce((s, a) => s + (Number(a.overtimeHours) || 0), 0);
+            document.getElementById('dash-month-overtime').textContent = `${totalOvertime} س`;
+
+            const totalPayroll = state.employees.reduce((s, emp) => s + calculateEmployeePayroll(emp).netSalary, 0);
+            document.getElementById('dash-month-payroll').textContent = formatDZD(totalPayroll);
+
+            // آخر 5 حركات
+            const recentContainer = document.getElementById('dash-recent-transactions');
+            const recentTxs = [...state.transactions].sort((a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id)).slice(0, 5);
+
+            if (recentTxs.length === 0) {
+                recentContainer.innerHTML = `<p class="text-xs text-slate-400 text-center py-6">لا توجد حركات مالية مسجلة بعد.</p>`;
+            } else {
+                recentContainer.innerHTML = recentTxs.map(tx => renderTransactionItemCompact(tx)).join('');
+            }
+        }
+
+        function renderTransactionItemCompact(tx) {
+            const meta = getTxTypeMeta(tx.type);
+            const empName = tx.employeeId ? (state.employees.find(e => e.id === tx.employeeId)?.name || 'موظف') : '';
+            const sign = tx.type === 'deposit' ? '+' : '-';
+
+            return `
+                <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-100">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        <span class="w-8 h-8 rounded-lg ${meta.badgeBg} ${meta.badgeText} flex items-center justify-center font-bold text-xs shrink-0">${meta.short}</span>
+                        <div class="min-w-0">
+                            <p class="text-xs font-bold text-slate-800 truncate">${tx.note} ${empName ? `(${empName})` : ''}</p>
+                            <p class="text-[10px] text-slate-400">${tx.date} • ${meta.label}</p>
+                        </div>
+                    </div>
+                    <span class="text-xs font-extrabold ${tx.type === 'deposit' ? 'text-emerald-600' : 'text-rose-600'} shrink-0" dir="ltr">
+                        ${sign}${formatDZD(tx.amount)}
+                    </span>
+                </div>
+            `;
+        }
+
+        function getTxTypeMeta(type) {
+            switch (type) {
+                case 'deposit':
+                    return { label: 'استلام من الخزنة', short: '+خ', badgeBg: 'bg-emerald-100', badgeText: 'text-emerald-700' };
+                case 'factory':
+                    return { label: 'مصروف مصنع', short: 'مصنع', badgeBg: 'bg-amber-100', badgeText: 'text-amber-800' };
+                case 'food':
+                    return { label: 'مصروف أكل', short: 'أكل', badgeBg: 'bg-orange-100', badgeText: 'text-orange-800' };
+                case 'advance':
+                    return { label: 'سلفة موظف', short: 'سلفة', badgeBg: 'bg-rose-100', badgeText: 'text-rose-700' };
+                default:
+                    return { label: 'حركة', short: '•', badgeBg: 'bg-slate-100', badgeText: 'text-slate-700' };
+            }
+        }
+
+        // ==========================================
+        // 5. منطق الحضور والإضافي (Attendance)
+        // ==========================================
+        function renderAttendanceList() {
+            const dateInput = document.getElementById('attendance-date');
+            if (!dateInput.value) dateInput.value = getTodayISO();
+            const selectedDate = dateInput.value;
+
+            const container = document.getElementById('attendance-list');
+            if (state.employees.length === 0) {
+                container.innerHTML = `
+                    <div class="bg-white rounded-2xl p-8 text-center border border-slate-100">
+                        <p class="text-sm font-bold text-slate-600">لا يوجد موظفون مسجلون حالياً.</p>
+                        <button onclick="switchTab('employees'); openEmployeeModal();" class="mt-3 bg-blue-600 text-white font-bold px-4 py-2 rounded-xl text-xs">+ إضافة أول موظف</button>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = state.employees.map(emp => {
+                const record = state.attendance.find(a => a.date === selectedDate && a.employeeId === emp.id);
+                const status = record ? record.status : 'none';
+                const overtime = record ? (record.overtimeHours || 0) : 0;
+
+                return `
+                    <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div>
+                            <h4 class="font-extrabold text-sm text-slate-800">${emp.name}</h4>
+                            <p class="text-xs text-slate-500">${emp.role} • <span class="text-blue-600 font-semibold">${emp.payType === 'monthly' ? 'شهري' : 'يومي'}</span></p>
+                        </div>
+
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button onclick="setAttendanceStatus('${emp.id}', 'present')" class="px-3.5 py-2 rounded-xl text-xs font-bold transition ${status === 'present' ? 'bg-emerald-600 text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-emerald-50'}">
+                                ✓ حاضر
+                            </button>
+                            <button onclick="setAttendanceStatus('${emp.id}', 'absent')" class="px-3.5 py-2 rounded-xl text-xs font-bold transition ${status === 'absent' ? 'bg-rose-600 text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-rose-50'}">
+                                ✕ غائب
+                            </button>
+
+                            <div class="flex items-center gap-1.5 bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5">
+                                <span class="text-[11px] font-bold text-slate-500">إضافي (س):</span>
+                                <input type="number" min="0" max="24" step="0.5" value="${overtime}" onchange="setAttendanceOvertime('${emp.id}', this.value)" class="w-14 bg-white border border-slate-200 rounded-lg px-2 py-0.5 text-xs font-extrabold text-center text-blue-700 focus:outline-none">
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        async function setAttendanceStatus(employeeId, status) {
+            const date = document.getElementById('attendance-date').value || getTodayISO();
+            let record = state.attendance.find(a => a.date === date && a.employeeId === employeeId);
+
+            if (record) {
+                record.status = status;
+                if (status === 'absent') record.overtimeHours = 0;
+            } else {
+                state.attendance.push({
+                    id: 'att_' + Date.now() + '_' + Math.random().toString(36).substr(2, 5),
+                    date,
+                    employeeId,
+                    status,
+                    overtimeHours: 0
+                });
+            }
+
+            await saveStateToDB();
+            renderAttendanceList();
+            renderDashboard();
+        }
+
+        async function setAttendanceOvertime(employeeId, hours) {
+            const date = document.getElementById('attendance-date').value || getTodayISO();
+            const val = Math.max(0, Number(hours) || 0);
+            let record = state.attendance.find(a => a.date === date && a.employeeId === employeeId);
+
+            if (record) {
+                record.overtimeHours = val;
+                if (val > 0 && record.status !== 'present') record.status = 'present';
+            } else {
+                state.attendance.push({
+                    id: 'att_' + Date.now() + '_' + Math.random().toString(36).substr(2, 5),
+                    date,
+                    employeeId,
+                    status: 'present',
+                    overtimeHours: val
+                });
+            }
+
+            await saveStateToDB();
+            renderAttendanceList();
+            renderDashboard();
+            showToast('تم حفظ الساعات الإضافية');
+        }
+
+        async function markAllPresent() {
+            if (state.employees.length === 0) {
+                showToast('أضف موظفين أولاً لتسجيل حضورهم', 'warning');
+                return;
+            }
+            const date = document.getElementById('attendance-date').value || getTodayISO();
+
+            state.employees.forEach(emp => {
+                let record = state.attendance.find(a => a.date === date && a.employeeId === emp.id);
+                if (record) {
+                    record.status = 'present';
+                } else {
+                    state.attendance.push({
+                        id: 'att_' + Date.now() + '_' + Math.random().toString(36).substr(2, 5),
+                        date,
+                        employeeId: emp.id,
+                        status: 'present',
+                        overtimeHours: 0
+                    });
+                }
+            });
+
+            await saveStateToDB();
+            renderAttendanceList();
+            renderDashboard();
+            showToast(`تم تحضير جميع الموظفين (${state.employees.length}) ليوم ${date}`);
+        }
+
+        // ==========================================
+        // 6. منطق صندوق العُهدة والمصاريف (Treasury)
+        // ==========================================
+        function setTreasuryFilter(filter) {
+            treasuryFilter = filter;
+            document.querySelectorAll('.tfilter-btn').forEach(btn => {
+                const active = btn.getAttribute('data-tfilter') === filter;
+                btn.className = `tfilter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold shrink-0 transition ${active ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}`;
+            });
+            renderTreasuryList();
+        }
+
+        function renderTreasuryList() {
+            const tSum = getTreasurySummary();
+            const isNegative = tSum.balance < 0;
+
+            const hero = document.getElementById('treasury-hero-card');
+            hero.className = `rounded-2xl p-5 md:p-6 text-white shadow-lg ${isNegative ? 'bg-gradient-to-br from-rose-900 to-slate-900' : 'bg-slate-900'}`;
+            document.getElementById('treasury-page-balance').textContent = formatDZD(tSum.balance);
+
+            if (isNegative) {
+                document.getElementById('treasury-page-note').innerHTML = `⚠️ الرصيد بالسالب: صَرفت من مالك الخاص <strong class="text-rose-300">${formatDZD(Math.abs(tSum.balance))}</strong> فوق مبلغ الخزنة، وسيُخصم تلقائياً عند تسجيل سحب جديد من الخزنة.`;
+            } else {
+                document.getElementById('treasury-page-note').textContent = 'المعادلة: إجمالي المستلم من الخزنة (+) مطروحاً منه مصاريف المصنع والأكل وسحوبات العمال (-).';
+            }
+
+            const container = document.getElementById('treasury-list');
+            let filtered = [...state.transactions].sort((a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id));
+            if (treasuryFilter !== 'all') {
+                filtered = filtered.filter(t => t.type === treasuryFilter);
+            }
+
+            if (filtered.length === 0) {
+                container.innerHTML = `<div class="bg-white rounded-2xl p-8 text-center text-xs font-bold text-slate-400 border border-slate-100">لا توجد حركات مطابقة في سجل العُهدة.</div>`;
+                return;
+            }
+
+            container.innerHTML = filtered.map(tx => {
+                const meta = getTxTypeMeta(tx.type);
+                const emp = tx.employeeId ? state.employees.find(e => e.id === tx.employeeId) : null;
+                const sign = tx.type === 'deposit' ? '+' : '-';
+
+                return `
+                    <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div class="flex items-start gap-3">
+                            <span class="px-2.5 py-1.5 rounded-xl ${meta.badgeBg} ${meta.badgeText} font-extrabold text-xs shrink-0">${meta.short}</span>
+                            <div>
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <h4 class="font-extrabold text-sm text-slate-800">${tx.note}</h4>
+                                    ${emp ? `<span class="px-2 py-0.5 rounded-md bg-rose-50 text-rose-700 text-[11px] font-bold">الموظف: ${emp.name}</span>` : ''}
+                                </div>
+                                <p class="text-xs text-slate-400 mt-1">${tx.date} • ${meta.label}</p>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center justify-between sm:justify-end gap-3 border-t sm:border-t-0 pt-2 sm:pt-0 border-slate-100">
+                            ${tx.receiptImg ? `
+                                <button onclick="viewReceiptImage('${tx.id}')" class="px-2.5 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 text-xs font-bold flex items-center gap-1 transition">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                                    <span>عرض الفاتورة</span>
+                                </button>
+                            ` : ''}
+
+                            <span class="text-base font-black ${tx.type === 'deposit' ? 'text-emerald-600' : 'text-rose-600'}" dir="ltr">
+                                ${sign}${formatDZD(tx.amount)}
+                            </span>
+
+                            <button onclick="deleteTransaction('${tx.id}')" title="حذف الحركة" class="p-1.5 text-slate-400 hover:text-rose-600 rounded-lg transition">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function openTransactionModal(defaultType = 'factory') {
+            if (defaultType === 'advance' && state.employees.length === 0) {
+                showToast('أضف موظفاً أولاً قبل تسجيل سلفة له', 'warning');
+                return;
+            }
+
+            document.getElementById('tx-type').value = defaultType;
+            document.getElementById('tx-amount').value = '';
+            document.getElementById('tx-date').value = getTodayISO();
+            document.getElementById('tx-note').value = '';
+            clearReceiptUpload();
+
+            // تعبئة قائمة الموظفين
+            const empSelect = document.getElementById('tx-employee-id');
+            empSelect.innerHTML = state.employees.map(e => `<option value="${e.id}">${e.name} (${e.role})</option>`).join('');
+
+            onTxTypeChange();
+            openModal('modal-transaction');
+        }
+
+        function onTxTypeChange() {
+            const type = document.getElementById('tx-type').value;
+            const empWrap = document.getElementById('tx-employee-wrapper');
+            const receiptWrap = document.getElementById('tx-receipt-wrapper');
+            const noteInput = document.getElementById('tx-note');
+
+            empWrap.classList.toggle('hidden', type !== 'advance');
+            receiptWrap.classList.toggle('hidden', type === 'deposit' || type === 'advance');
+
+            const placeholders = {
+                deposit: 'مثال: سحب دفعة من الخزنة الرئيسية',
+                factory: 'مثال: شراء مستلزمات صيانة / كهرباء',
+                food: 'مثال: وجبة غداء العمال',
+                advance: 'مثال: سلفة نقدية على الراتب'
+            };
+            noteInput.placeholder = placeholders[type] || '';
+        }
+
+        async function handleReceiptUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            try {
+                tempReceiptBase64 = await compressImage(file, 900, 0.72);
+                document.getElementById('tx-receipt-preview').src = tempReceiptBase64;
+                document.getElementById('tx-receipt-preview-box').classList.remove('hidden');
+            } catch (err) {
+                showToast('تعذر معالجة الصورة المختارة', 'error');
+            }
+        }
+
+        function clearReceiptUpload() {
+            tempReceiptBase64 = '';
+            document.getElementById('tx-receipt-input').value = '';
+            document.getElementById('tx-receipt-preview-box').classList.add('hidden');
+        }
+
+        async function saveTransaction(e) {
+            e.preventDefault();
+            const type = document.getElementById('tx-type').value;
+            const amount = Number(document.getElementById('tx-amount').value);
+            const date = document.getElementById('tx-date').value;
+            const note = document.getElementById('tx-note').value.trim();
+            const employeeId = type === 'advance' ? document.getElementById('tx-employee-id').value : null;
+
+            if (type === 'advance' && !employeeId) {
+                showToast('يرجى اختيار الموظف أولاً', 'warning');
+                return;
+            }
+
+            const prevBalance = getTreasurySummary().balance;
+
+            state.transactions.push({
+                id: 'tx_' + Date.now(),
+                type,
+                amount,
+                date,
+                note,
+                employeeId,
+                receiptImg: tempReceiptBase64 || ''
+            });
+
+            await saveStateToDB();
+            closeModal('modal-transaction');
+            renderAll();
+
+            const newBalance = getTreasurySummary().balance;
+            if (type === 'deposit' && prevBalance < 0) {
+                const covered = Math.min(amount, Math.abs(prevBalance));
+                showToast(`تم تسجيل الدفعة وتسوية ${formatDZD(covered)} من مصاريفك السابقة تلقائياً!`);
+            } else if (type === 'advance') {
+                showToast('تم تسجيل السلفة وطرحها من العُهدة وراتب الموظف تلقائياً');
+            } else {
+                showToast('تم حفظ العملية وتحديث رصيد العُهدة');
+            }
+        }
+
+        async function deleteTransaction(id) {
+            state.transactions = state.transactions.filter(t => t.id !== id);
+            await saveStateToDB();
+            renderAll();
+            showToast('تم حذف الحركة المالية وتحديث الرصيد');
+        }
+
+        function viewReceiptImage(txId) {
+            const tx = state.transactions.find(t => t.id === txId);
+            if (!tx || !tx.receiptImg) return;
+            document.getElementById('viewer-title').textContent = `فاتورة: ${tx.note} (${tx.date})`;
+            document.getElementById('viewer-img').src = tx.receiptImg;
+            openModal('modal-image-viewer');
+        }
+
+        // ==========================================
+        // 7. منطق الموظفين والرواتب والمكافآت
+        // ==========================================
+        function renderEmployeesList() {
+            const container = document.getElementById('employees-list');
+            if (state.employees.length === 0) {
+                container.innerHTML = `
+                    <div class="col-span-full bg-white rounded-2xl p-8 text-center border border-slate-100">
+                        <p class="text-sm font-bold text-slate-600">لم تقم بإضافة أي موظف بعد.</p>
+                        <button onclick="openEmployeeModal()" class="mt-3 bg-blue-600 text-white font-bold px-4 py-2 rounded-xl text-xs">+ إضافة أول موظف</button>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = state.employees.map(emp => {
+                const p = calculateEmployeePayroll(emp);
+                return `
+                    <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-100 flex flex-col justify-between space-y-4">
+                        <div>
+                            <div class="flex items-start justify-between gap-2">
+                                <div>
+                                    <h4 class="font-extrabold text-base text-slate-800">${emp.name}</h4>
+                                    <p class="text-xs text-slate-500">${emp.role} • <span class="font-bold text-blue-600">${emp.payType === 'monthly' ? `شهري (${formatDZD(emp.baseSalary)})` : `يومي (${formatDZD(emp.baseSalary)}/يوم)`}</span></p>
+                                </div>
+                                <div class="flex items-center gap-1">
+                                    <button onclick="openEmployeeModal('${emp.id}')" title="تعديل" class="p-1.5 text-slate-400 hover:text-blue-600 rounded-lg">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"></path></svg>
+                                    </button>
+                                    <button onclick="deleteEmployee('${emp.id}')" title="حذف" class="p-1.5 text-slate-400 hover:text-rose-600 rounded-lg">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- تفاصيل الحساب -->
+                            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-4 bg-slate-50 p-3 rounded-xl text-center">
+                                <div>
+                                    <span class="block text-[10px] text-slate-400 font-bold">أيام العمل</span>
+                                    <span class="text-xs font-extrabold text-slate-800">${p.presentDays} يوم</span>
+                                </div>
+                                <div>
+                                    <span class="block text-[10px] text-slate-400 font-bold">الغياب</span>
+                                    <span class="text-xs font-extrabold text-rose-600">${p.absentDays} يوم</span>
+                                </div>
+                                <div>
+                                    <span class="block text-[10px] text-slate-400 font-bold">الإضافي</span>
+                                    <span class="text-xs font-extrabold text-blue-600">${p.overtimeHours} س (+${formatDZD(p.overtimePay)})</span>
+                                </div>
+                                <div>
+                                    <span class="block text-[10px] text-slate-400 font-bold">المكافآت</span>
+                                    <span class="text-xs font-extrabold text-emerald-600">+${formatDZD(p.totalBonuses)}</span>
+                                </div>
+                            </div>
+
+                            <div class="flex items-center justify-between mt-3 px-1 text-xs">
+                                <span class="text-slate-500">إجمالي السحوبات / السُلف المخصومة:</span>
+                                <span class="font-extrabold text-rose-600" dir="ltr">-${formatDZD(p.totalAdvances)}</span>
+                            </div>
+                        </div>
+
+                        <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
+                            <div>
+                                <span class="block text-[10px] font-bold text-slate-400">صافي الراتب المستحق</span>
+                                <span class="text-lg font-black text-slate-900" dir="ltr">${formatDZD(p.netSalary)}</span>
+                            </div>
+
+                            <div class="flex items-center gap-1.5">
+                                <button onclick="openBonusModal('${emp.id}')" class="px-2.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-bold text-xs transition">
+                                    + مكافأة
+                                </button>
+                                <button onclick="openQuickAdvanceForEmployee('${emp.id}')" class="px-2.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold text-xs transition">
+                                    - سلفة
+                                </button>
+                                <button onclick="printSinglePayslip('${emp.id}')" class="px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs flex items-center gap-1 shadow-sm transition">
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
+                                    <span>كشف راتب</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function openEmployeeModal(empId = null) {
+            if (empId) {
+                const emp = state.employees.find(e => e.id === empId);
+                if (!emp) return;
+                document.getElementById('emp-modal-title').textContent = 'تعديل بيانات الموظف';
+                document.getElementById('emp-id').value = emp.id;
+                document.getElementById('emp-name').value = emp.name;
+                document.getElementById('emp-role').value = emp.role;
+                document.getElementById('emp-pay-type').value = emp.payType;
+                document.getElementById('emp-base-salary').value = emp.baseSalary;
+                document.getElementById('emp-overtime-rate').value = emp.overtimeRate;
+            } else {
+                document.getElementById('emp-modal-title').textContent = 'إضافة موظف جديد';
+                document.getElementById('emp-id').value = '';
+                document.getElementById('emp-name').value = '';
+                document.getElementById('emp-role').value = '';
+                document.getElementById('emp-pay-type').value = 'monthly';
+                document.getElementById('emp-base-salary').value = '';
+                document.getElementById('emp-overtime-rate').value = '';
+            }
+            updatePayTypeHint();
+            openModal('modal-employee');
+        }
+
+        function updatePayTypeHint() {
+            const type = document.getElementById('emp-pay-type').value;
+            document.getElementById('emp-base-salary-label').textContent = type === 'monthly' ? 'الراتب الشهري (د.ج) *' : 'الأجرة اليومية (د.ج) *';
+        }
+
+        async function saveEmployee(e) {
+            e.preventDefault();
+            const id = document.getElementById('emp-id').value;
+            const name = document.getElementById('emp-name').value.trim();
+            const role = document.getElementById('emp-role').value.trim();
+            const payType = document.getElementById('emp-pay-type').value;
+            const baseSalary = Number(document.getElementById('emp-base-salary').value);
+            const overtimeRate = Number(document.getElementById('emp-overtime-rate').value);
+
+            if (id) {
+                const emp = state.employees.find(x => x.id === id);
+                if (emp) Object.assign(emp, { name, role, payType, baseSalary, overtimeRate });
+            } else {
+                state.employees.push({
+                    id: 'emp_' + Date.now(),
+                    name,
+                    role,
+                    payType,
+                    baseSalary,
+                    overtimeRate
+                });
+            }
+
+            await saveStateToDB();
+            closeModal('modal-employee');
+            renderAll();
+            showToast(id ? 'تم تحديث بيانات الموظف' : 'تمت إضافة الموظف بنجاح');
+        }
+
+        async function deleteEmployee(id) {
+            state.employees = state.employees.filter(e => e.id !== id);
+            state.attendance = state.attendance.filter(a => a.employeeId !== id);
+            state.bonuses = state.bonuses.filter(b => b.employeeId !== id);
+            await saveStateToDB();
+            renderAll();
+            showToast('تم حذف الموظف وسجلاته');
+        }
+
+        function openBonusModal(empId) {
+            const emp = state.employees.find(e => e.id === empId);
+            if (!emp) return;
+            document.getElementById('bonus-emp-id').value = emp.id;
+            document.getElementById('bonus-emp-name').textContent = emp.name;
+            document.getElementById('bonus-amount').value = '';
+            document.getElementById('bonus-date').value = getTodayISO();
+            document.getElementById('bonus-reason').value = '';
+            openModal('modal-bonus');
+        }
+
+        async function saveBonus(e) {
+            e.preventDefault();
+            const employeeId = document.getElementById('bonus-emp-id').value;
+            const amount = Number(document.getElementById('bonus-amount').value);
+            const date = document.getElementById('bonus-date').value;
+            const reason = document.getElementById('bonus-reason').value.trim();
+
+            state.bonuses.push({
+                id: 'bon_' + Date.now(),
+                employeeId,
+                amount,
+                date,
+                reason
+            });
+
+            await saveStateToDB();
+            closeModal('modal-bonus');
+            renderAll();
+            showToast('تمت إضافة المكافأة إلى راتب الموظف');
+        }
+
+        function openQuickAdvanceForEmployee(empId) {
+            openTransactionModal('advance');
+            document.getElementById('tx-employee-id').value = empId;
+        }
+
+        // ==========================================
+        // 8. الكشوفات الرسمية القابلة للطباعة (Print)
+        // ==========================================
+        function buildPrintHeaderHTML(docTitle, periodLabel) {
+            const logoHtml = state.settings.companyLogo
+                ? `<img src="${state.settings.companyLogo}" alt="Logo" style="width:64px;height:64px;object-fit:cover;border-radius:12px;border:1px solid #cbd5e1;">`
+                : '';
+
+            return `
+                <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #0f172a;padding-bottom:14px;margin-bottom:18px;">
+                    <div style="display:flex;align-items:center;gap:14px;">
+                        ${logoHtml}
+                        <div>
+                            <h1 style="font-size:20px;font-weight:900;margin:0;color:#0f172a;">${state.settings.companyName || 'مصنع برو'}</h1>
+                            ${state.settings.companyInfo ? `<p style="font-size:12px;color:#475569;margin:3px 0 0 0;">${state.settings.companyInfo}</p>` : ''}
+                        </div>
+                    </div>
+                    <div style="text-align:left;">
+                        <div style="font-size:16px;font-weight:800;color:#1e3a8a;">${docTitle}</div>
+                        <div style="font-size:12px;color:#334155;margin-top:2px;">الفترة: <strong>${periodLabel}</strong></div>
+                        <div style="font-size:11px;color:#64748b;margin-top:2px;">تاريخ الطباعة: ${getTodayISO()}</div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function buildPayslipHTML(payrollData, periodLabel) {
+            const { employee, presentDays, absentDays, overtimeHours, dailyRate, earnedBase, absenceDeduction, overtimePay, totalBonuses, totalAdvances, netSalary } = payrollData;
+
+            return `
+                <div class="print-page-break" style="border:1.5px solid #cbd5e1;border-radius:14px;padding:22px;margin-bottom:24px;background:#fff;">
+                    ${buildPrintHeaderHTML('كشف راتب ومستحقات عامل', periodLabel)}
+
+                    <!-- بيانات العامل -->
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:12px;margin-bottom:16px;font-size:13px;">
+                        <div><strong>اسم العامل:</strong> ${employee.name}</div>
+                        <div><strong>المنصب:</strong> ${employee.role}</div>
+                        <div><strong>نظام الأجر:</strong> ${employee.payType === 'monthly' ? 'راتب شهري ثابت' : 'أجرة يومية'}</div>
+                        <div><strong>الأجر الأساسي / اليومي:</strong> ${formatDZD(employee.baseSalary)}</div>
+                    </div>
+
+                    <!-- جدول التفاصيل الحسابية -->
+                    <table style="width:100%;border-collapse:collapse;font-size:13px;margin-bottom:16px;">
+                        <thead>
+                            <tr style="background:#0f172a;color:#fff;">
+                                <th style="padding:9px 12px;text-align:right;border:1px solid #0f172a;">البيان</th>
+                                <th style="padding:9px 12px;text-align:center;border:1px solid #0f172a;">العدد / التفاصيل</th>
+                                <th style="padding:9px 12px;text-align:left;border:1px solid #0f172a;">المبلغ (د.ج)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td style="padding:8px 12px;border:1px solid #cbd5e1;">أيام العمل الفعلية والأجر الأساسي</td>
+                                <td style="padding:8px 12px;text-align:center;border:1px solid #cbd5e1;">${presentDays} يوم عمل</td>
+                                <td style="padding:8px 12px;text-align:left;border:1px solid #cbd5e1;font-weight:700;" dir="ltr">${formatDZD(employee.payType === 'monthly' ? employee.baseSalary : earnedBase)}</td>
+                            </tr>
+                            <tr>
+                                <td style="padding:8px 12px;border:1px solid #cbd5e1;">الساعات الإضافية (+)</td>
+                                <td style="padding:8px 12px;text-align:center;border:1px solid #cbd5e1;">${overtimeHours} ساعة × ${formatDZD(employee.overtimeRate)}</td>
+                                <td style="padding:8px 12px;text-align:left;border:1px solid #cbd5e1;color:#15803d;font-weight:700;" dir="ltr">+${formatDZD(overtimePay)}</td>
+                            </tr>
+                            <tr>
+                                <td style="padding:8px 12px;border:1px solid #cbd5e1;">المكافآت والحوافز (+)</td>
+                                <td style="padding:8px 12px;text-align:center;border:1px solid #cbd5e1;">حوافز إضافية</td>
+                                <td style="padding:8px 12px;text-align:left;border:1px solid #cbd5e1;color:#15803d;font-weight:700;" dir="ltr">+${formatDZD(totalBonuses)}</td>
+                            </tr>
+                            <tr>
+                                <td style="padding:8px 12px;border:1px solid #cbd5e1;">أيام الغياب والخصم (-)</td>
+                                <td style="padding:8px 12px;text-align:center;border:1px solid #cbd5e1;">${absentDays} يوم غياب</td>
+                                <td style="padding:8px 12px;text-align:left;border:1px solid #cbd5e1;color:#b91c1c;font-weight:700;" dir="ltr">-${formatDZD(absenceDeduction)}</td>
+                            </tr>
+                            <tr>
+                                <td style="padding:8px 12px;border:1px solid #cbd5e1;">إجمالي السحوبات / السُلف خلال الشهر (-)</td>
+                                <td style="padding:8px 12px;text-align:center;border:1px solid #cbd5e1;">مبالغ مسحوبة مسبقاً</td>
+                                <td style="padding:8px 12px;text-align:left;border:1px solid #cbd5e1;color:#b91c1c;font-weight:700;" dir="ltr">-${formatDZD(totalAdvances)}</td>
+                            </tr>
+                            <tr style="background:#f1f5f9;">
+                                <td colspan="2" style="padding:11px 12px;border:1.5px solid #0f172a;font-size:15px;font-weight:900;">صافي الراتب المستحق للدفع</td>
+                                <td style="padding:11px 12px;text-align:left;border:1.5px solid #0f172a;font-size:16px;font-weight:900;color:#0f172a;" dir="ltr">${formatDZD(netSalary)}</td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    ${state.settings.footerNote ? `
+                        <p style="font-size:11px;color:#475569;background:#f8fafc;padding:8px 12px;border-radius:8px;border-right:3px solid #64748b;margin-bottom:22px;">
+                            ${state.settings.footerNote}
+                        </p>
+                    ` : ''}
+
+                    <!-- خانات التوقيع والختم -->
+                    <div style="display:flex;justify-content:space-between;margin-top:26px;padding-top:10px;font-size:13px;font-weight:700;">
+                        <div style="text-align:center;width:40%;">
+                            <div>توقيع وختم الإدارة / المحاسب</div>
+                            <div style="height:45px;border-bottom:1px dashed #94a3b8;margin-top:8px;"></div>
+                        </div>
+                        <div style="text-align:center;width:40%;">
+                            <div>توقيع العامل بالاستلام</div>
+                            <div style="height:45px;border-bottom:1px dashed #94a3b8;margin-top:8px;"></div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function triggerPrintHTML(htmlContent) {
+            const printContainer = document.getElementById('print-container');
+            printContainer.innerHTML = htmlContent;
+            setTimeout(() => {
+                window.print();
+            }, 150);
+        }
+
+        function printSinglePayslip(empId) {
+            const emp = state.employees.find(e => e.id === empId);
+            if (!emp) return;
+            const payroll = calculateEmployeePayroll(emp);
+            triggerPrintHTML(buildPayslipHTML(payroll, state.settings.activePeriodLabel));
+        }
+
+        function printAllPayslips() {
+            if (state.employees.length === 0) {
+                showToast('لا يوجد موظفون لطباعة كشوفاتهم', 'warning');
+                return;
+            }
+            const allHtml = state.employees.map(emp => buildPayslipHTML(calculateEmployeePayroll(emp), state.settings.activePeriodLabel)).join('');
+            triggerPrintHTML(allHtml);
+        }
+
+        function printTreasuryReport(customTransactions = null, customPeriod = null) {
+            const txs = customTransactions || [...state.transactions].sort((a, b) => a.date.localeCompare(b.date));
+            const period = customPeriod || state.settings.activePeriodLabel;
+
+            let deposits = 0, factory = 0, food = 0, advances = 0;
+            txs.forEach(t => {
+                const amt = Number(t.amount) || 0;
+                if (t.type === 'deposit') deposits += amt;
+                else if (t.type === 'factory') factory += amt;
+                else if (t.type === 'food') food += amt;
+                else if (t.type === 'advance') advances += amt;
+            });
+            const balance = deposits - (factory + food + advances);
+
+            const rowsHtml = txs.map((tx, idx) => {
+                const meta = getTxTypeMeta(tx.type);
+                const emp = tx.employeeId ? state.employees.find(e => e.id === tx.employeeId) : null;
+                const sign = tx.type === 'deposit' ? '+' : '-';
+                return `
+                    <tr>
+                        <td style="padding:7px 10px;border:1px solid #cbd5e1;text-align:center;">${idx + 1}</td>
+                        <td style="padding:7px 10px;border:1px solid #cbd5e1;">${tx.date}</td>
+                        <td style="padding:7px 10px;border:1px solid #cbd5e1;">${meta.label}</td>
+                        <td style="padding:7px 10px;border:1px solid #cbd5e1;">${tx.note} ${emp ? `(${emp.name})` : ''} ${tx.receiptImg ? '[فاتورة مرفقة]' : ''}</td>
+                        <td style="padding:7px 10px;border:1px solid #cbd5e1;text-align:left;font-weight:700;color:${tx.type === 'deposit' ? '#15803d' : '#b91c1c'};" dir="ltr">${sign}${formatDZD(tx.amount)}</td>
+                    </tr>
+                `;
+            }).join('');
+
+            const html = `
+                <div style="padding:16px;">
+                    ${buildPrintHeaderHTML('كشف تصفية صندوق العُهدة النقدية والمصاريف', period)}
+
+                    <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:18px;font-size:12px;text-align:center;">
+                        <div style="border:1px solid #cbd5e1;padding:10px;border-radius:8px;background:#f0fdf4;">
+                            <div style="color:#166534;">المستلم من الخزنة</div>
+                            <strong style="font-size:14px;" dir="ltr">${formatDZD(deposits)}</strong>
+                        </div>
+                        <div style="border:1px solid #cbd5e1;padding:10px;border-radius:8px;background:#fffbeb;">
+                            <div style="color:#92400e;">مصاريف المصنع</div>
+                            <strong style="font-size:14px;" dir="ltr">${formatDZD(factory)}</strong>
+                        </div>
+                        <div style="border:1px solid #cbd5e1;padding:10px;border-radius:8px;background:#fff7ed;">
+                            <div style="color:#9a3412;">مصاريف الأكل</div>
+                            <strong style="font-size:14px;" dir="ltr">${formatDZD(food)}</strong>
+                        </div>
+                        <div style="border:1px solid #cbd5e1;padding:10px;border-radius:8px;background:#fef2f2;">
+                            <div style="color:#991b1b;">سحوبات العمال</div>
+                            <strong style="font-size:14px;" dir="ltr">${formatDZD(advances)}</strong>
+                        </div>
+                        <div style="border:1.5px solid #0f172a;padding:10px;border-radius:8px;background:#f1f5f9;">
+                            <div>${balance < 0 ? 'مستحق لك من الخزنة' : 'الرصيد المتبقي'}</div>
+                            <strong style="font-size:14px;color:${balance < 0 ? '#b91c1c' : '#0f172a'};" dir="ltr">${formatDZD(balance)}</strong>
+                        </div>
+                    </div>
+
+                    <table style="width:100%;border-collapse:collapse;font-size:12px;margin-bottom:24px;">
+                        <thead>
+                            <tr style="background:#0f172a;color:#fff;">
+                                <th style="padding:8px;border:1px solid #0f172a;width:40px;">#</th>
+                                <th style="padding:8px;border:1px solid #0f172a;text-align:right;width:95px;">التاريخ</th>
+                                <th style="padding:8px;border:1px solid #0f172a;text-align:right;width:120px;">التصنيف</th>
+                                <th style="padding:8px;border:1px solid #0f172a;text-align:right;">البيان والتفاصيل</th>
+                                <th style="padding:8px;border:1px solid #0f172a;text-align:left;width:120px;">المبلغ</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${rowsHtml || '<tr><td colspan="5" style="padding:14px;text-align:center;border:1px solid #cbd5e1;">لا توجد حركات مسجلة</td></tr>'}
+                        </tbody>
+                    </table>
+
+                    <div style="display:flex;justify-content:space-between;margin-top:30px;font-size:13px;font-weight:700;">
+                        <div style="text-align:center;width:40%;">
+                            <div>توقيع أمين العُهدة / المسؤول</div>
+                            <div style="height:45px;border-bottom:1px dashed #94a3b8;margin-top:8px;"></div>
+                        </div>
+                        <div style="text-align:center;width:40%;">
+                            <div>اعتماد وتوقيع الإدارة / الخزنة</div>
+                            <div style="height:45px;border-bottom:1px dashed #94a3b8;margin-top:8px;"></div>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            triggerPrintHTML(html);
+        }
+
+        // ==========================================
+        // 9. أرشفة وإغلاق الشهر (Month Archiving)
+        // ==========================================
+        function openCloseMonthModal() {
+            document.getElementById('modal-close-month-label').textContent = state.settings.activePeriodLabel;
+            const months = ['جانفي', 'فيفري', 'مارس', 'أفريل', 'ماي', 'جوان', 'جويلية', 'أوت', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+            const nextMonthIdx = (new Date().getMonth() + 1) % 12;
+            const year = nextMonthIdx === 0 ? new Date().getFullYear() + 1 : new Date().getFullYear();
+            document.getElementById('next-month-label-input').value = `${months[nextMonthIdx]} ${year}`;
+            openModal('modal-close-month');
+        }
+
+        async function confirmCloseAndArchiveMonth() {
+            const nextLabel = document.getElementById('next-month-label-input').value.trim() || 'الشهر الجديد';
+            const carryOver = document.getElementById('carry-over-treasury').checked;
+
+            const tSum = getTreasurySummary();
+            const payrollSnapshot = state.employees.map(emp => calculateEmployeePayroll(emp));
+            const totalPayroll = payrollSnapshot.reduce((s, p) => s + p.netSalary, 0);
+
+            // حفظ لقطة الشهر في الأرشيف (بدون الصور الثقيلة لتوفير المساحة أو مع الإبقاء على النصوص)
+            const archivedTransactions = state.transactions.map(({ receiptImg, ...rest }) => rest);
+
+            state.archives.unshift({
+                id: 'arch_' + Date.now(),
+                periodLabel: state.settings.activePeriodLabel,
+                closedAt: getTodayISO(),
+                summary: {
+                    ...tSum,
+                    totalPayroll,
+                    employeesCount: state.employees.length
+                },
+                employeesPayroll: payrollSnapshot,
+                transactions: archivedTransactions
+            });
+
+            // تصفير عدادات الشهر الجديد
+            state.attendance = [];
+            state.bonuses = [];
+            state.transactions = [];
+
+            // ترحيل رصيد العُهدة النقدية إذا اختار المستخدم ذلك
+            if (carryOver && tSum.balance !== 0) {
+                if (tSum.balance > 0) {
+                    state.transactions.push({
+                        id: 'tx_carry_' + Date.now(),
+                        type: 'deposit',
+                        amount: tSum.balance,
+                        date: getTodayISO(),
+                        note: `رصيد مرحّل من فترة (${state.settings.activePeriodLabel})`,
+                        employeeId: null,
+                        receiptImg: ''
+                    });
+                } else {
+                    state.transactions.push({
+                        id: 'tx_carry_' + Date.now(),
+                        type: 'factory',
+                        amount: Math.abs(tSum.balance),
+                        date: getTodayISO(),
+                        note: `عجز مرحّل (مستحق لك من فترة ${state.settings.activePeriodLabel})`,
+                        employeeId: null,
+                        receiptImg: ''
+                    });
+                }
+            }
+
+            state.settings.activePeriodLabel = nextLabel;
+            await saveStateToDB();
+            closeModal('modal-close-month');
+            renderAll();
+            showToast(`تمت أرشفة الشهر بنجاح وبدء فترة: ${nextLabel}`);
+        }
+
+        function renderArchiveList() {
+            const container = document.getElementById('archive-list');
+            if (!state.archives || state.archives.length === 0) {
+                container.innerHTML = `<div class="bg-white rounded-2xl p-8 text-center text-xs font-bold text-slate-400 border border-slate-100">لا توجد شهور مؤرشفة بعد. عند انتهاء الشهر الحالي يمكنك أرشفته من الزر أعلاه.</div>`;
+                return;
+            }
+
+            container.innerHTML = state.archives.map(arch => `
+                <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-100 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span class="px-2.5 py-0.5 rounded-lg bg-slate-900 text-white text-xs font-extrabold">${arch.periodLabel}</span>
+                            <span class="text-xs text-slate-400">أُغلق بتاريخ: ${arch.closedAt}</span>
+                        </div>
+                        <div class="flex flex-wrap gap-4 mt-2.5 text-xs">
+                            <span>عدد العمال: <strong>${arch.summary.employeesCount}</strong></span>
+                            <span>إجمالي الرواتب: <strong class="text-blue-700" dir="ltr">${formatDZD(arch.summary.totalPayroll)}</strong></span>
+                            <span>مصاريف المصنع والأكل: <strong class="text-amber-700" dir="ltr">${formatDZD(arch.summary.factory + arch.summary.food)}</strong></span>
+                            <span>رصيد العُهدة عند الإغلاق: <strong class="${arch.summary.balance < 0 ? 'text-rose-600' : 'text-emerald-600'}" dir="ltr">${formatDZD(arch.summary.balance)}</strong></span>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2 shrink-0">
+                        <button onclick="printArchivedPayslips('${arch.id}')" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs transition">
+                            طباعة الرواتب
+                        </button>
+                        <button onclick="printArchivedTreasury('${arch.id}')" class="px-3 py-2 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 font-bold text-xs transition">
+                            طباعة العُهدة
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function printArchivedPayslips(archId) {
+            const arch = state.archives.find(a => a.id === archId);
+            if (!arch || !arch.employeesPayroll.length) return;
+            const html = arch.employeesPayroll.map(p => buildPayslipHTML(p, arch.periodLabel)).join('');
+            triggerPrintHTML(html);
+        }
+
+        function printArchivedTreasury(archId) {
+            const arch = state.archives.find(a => a.id === archId);
+            if (!arch) return;
+            printTreasuryReport(arch.transactions, arch.periodLabel);
+        }
+
+        // ==========================================
+        // 10. إعدادات المصنع والنسخ الاحتياطي وتصدير Excel
+        // ==========================================
+        async function handleLogoUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            try {
+                const compressed = await compressImage(file, 300, 0.85);
+                state.settings.companyLogo = compressed;
+                renderBranding();
+                showToast('تم تحميل الشعار، اضغط حفظ الإعدادات لتثبيته');
+            } catch (e) {
+                showToast('تعذر تحميل صورة الشعار', 'error');
+            }
+        }
+
+        async function removeCompanyLogo() {
+            state.settings.companyLogo = '';
+            document.getElementById('set-company-logo-input').value = '';
+            await saveStateToDB();
+            renderBranding();
+            showToast('تم حذف الشعار');
+        }
+
+        async function saveCompanySettings(e) {
+            e.preventDefault();
+            state.settings.companyName = document.getElementById('set-company-name').value.trim() || 'مصنع برو';
+            state.settings.companyInfo = document.getElementById('set-company-info').value.trim();
+            state.settings.footerNote = document.getElementById('set-footer-note').value.trim();
+
+            await saveStateToDB();
+            renderBranding();
+            showToast('تم حفظ إعدادات المصنع وهوية الفواتير بنجاح');
+        }
+
+        function exportFullBackupJSON() {
+            const dataStr = JSON.stringify(state, null, 2);
+            const blob = new Blob([dataStr], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `نسخة_احتياطية_المصنع_${getTodayISO()}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('تم تصدير النسخة الاحتياطية الكاملة بنجاح');
+        }
+
+        function importFullBackupJSON(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = async (e) => {
+                try {
+                    const parsed = JSON.parse(e.target.result);
+                    if (parsed && Array.isArray(parsed.employees)) {
+                        state = { ...state, ...parsed };
+                        await saveStateToDB();
+                        renderAll();
+                        showToast('تم استيراد النسخة الاحتياطية واستعادة كافة البيانات!');
+                    } else {
+                        showToast('ملف النسخة الاحتياطية غير صالح', 'error');
+                    }
+                } catch (err) {
+                    showToast('حدث خطأ أثناء قراءة الملف', 'error');
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        function downloadCSV(filename, rows) {
+            const csvContent = '\uFEFF' + rows.map(r => r.map(cell => `"${String(cell ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('تم تصدير ملف Excel بنجاح');
+        }
+
+        function exportPayrollCSV() {
+            const rows = [['الاسم الكامل', 'المنصب', 'نظام الأجر', 'الأجر الأساسي/اليومي', 'أيام العمل', 'أيام الغياب', 'الساعات الإضافية', 'قيمة الإضافي', 'المكافآت', 'السحوبات', 'صافي الراتب (د.ج)']];
+            state.employees.forEach(emp => {
+                const p = calculateEmployeePayroll(emp);
+                rows.push([
+                    emp.name,
+                    emp.role,
+                    emp.payType === 'monthly' ? 'شهري' : 'يومي',
+                    emp.baseSalary,
+                    p.presentDays,
+                    p.absentDays,
+                    p.overtimeHours,
+                    p.overtimePay,
+                    p.totalBonuses,
+                    p.totalAdvances,
+                    p.netSalary
+                ]);
+            });
+            downloadCSV(`كشف_الرواتب_${state.settings.activePeriodLabel}.csv`, rows);
+        }
+
+        function exportTreasuryCSV() {
+            const rows = [['التاريخ', 'النوع', 'البيان', 'الموظف', 'المبلغ (د.ج)']];
+            state.transactions.forEach(tx => {
+                const meta = getTxTypeMeta(tx.type);
+                const emp = tx.employeeId ? (state.employees.find(e => e.id === tx.employeeId)?.name || '') : '';
+                const signedAmount = tx.type === 'deposit' ? tx.amount : -tx.amount;
+                rows.push([tx.date, meta.label, tx.note, emp, signedAmount]);
+            });
+            downloadCSV(`سجل_العهدة_والمصاريف_${state.settings.activePeriodLabel}.csv`, rows);
+        }
+
+        function exportAttendanceCSV() {
+            const rows = [['التاريخ', 'اسم الموظف', 'الحالة', 'الساعات الإضافية']];
+            state.attendance.forEach(a => {
+                const emp = state.employees.find(e => e.id === a.employeeId)?.name || 'غير معروف';
+                rows.push([a.date, emp, a.status === 'present' ? 'حاضر' : 'غائب', a.overtimeHours || 0]);
+            });
+            downloadCSV(`سجل_الحضور_${state.settings.activePeriodLabel}.csv`, rows);
+        }
+
+        // بيانات تجريبية جاهزة بلمسة واحدة
+        async function seedDemoData() {
+            const today = getTodayISO();
+            state.employees = [
+                { id: 'emp_1', name: 'كريم بن عيسى', role: 'مشغل آلات رئيسي', payType: 'monthly', baseSalary: 54000, overtimeRate: 400 },
+                { id: 'emp_2', name: 'يوسف مرابط', role: 'عامل إنتاج وتغليف', payType: 'monthly', baseSalary: 42000, overtimeRate: 300 },
+                { id: 'emp_3', name: 'سفيان قاسمي', role: 'عامل صيانة ومناولة', payType: 'daily', baseSalary: 1800, overtimeRate: 300 }
+            ];
+            state.attendance = [
+                { id: 'att_1', date: today, employeeId: 'emp_1', status: 'present', overtimeHours: 2 },
+                { id: 'att_2', date: today, employeeId: 'emp_2', status: 'present', overtimeHours: 0 },
+                { id: 'att_3', date: today, employeeId: 'emp_3', status: 'present', overtimeHours: 1.5 }
+            ];
+            state.transactions = [
+                { id: 'tx_1', type: 'deposit', amount: 25000, date: today, note: 'سحب دفعة عُهدة من الخزنة', employeeId: null, receiptImg: '' },
+                { id: 'tx_2', type: 'factory', amount: 6500, date: today, note: 'شراء زيوت ومستلزمات صيانة للآلات', employeeId: null, receiptImg: '' },
+                { id: 'tx_3', type: 'food', amount: 2400, date: today, note: 'وجبة غداء للعمال', employeeId: null, receiptImg: '' },
+                { id: 'tx_4', type: 'advance', amount: 3000, date: today, note: 'سلفة نقدية', employeeId: 'emp_2', receiptImg: '' }
+            ];
+            state.bonuses = [
+                { id: 'bon_1', employeeId: 'emp_1', amount: 2500, date: today, reason: 'حافز سرعة الإنجاز' }
+            ];
+
+            await saveStateToDB();
+            renderAll();
+            showToast('تم تحميل البيانات التجريبية بنجاح!');
+        }
+
+        function renderAll() {
+            renderBranding();
+            renderDashboard();
+            renderAttendanceList();
+            renderTreasuryList();
+            renderEmployeesList();
+            renderArchiveList();
+        }
+
+        // تهيئة التطبيق عند التشغيل
+        window.addEventListener('DOMContentLoaded', async () => {
+            document.getElementById('current-date-header').textContent = new Date().toLocaleDateString('ar-DZ', {
+                weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
+            });
+            document.getElementById('attendance-date').value = getTodayISO();
+
+            await initDB();
+            await loadStateFromDB();
+            renderAll();
+        });
+    </script>
+</body>
+</html>
